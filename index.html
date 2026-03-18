@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My YouTube World</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* ── Purple pastel theme (default) ── */
+  --bg:        #f8f5ff;
+  --bg2:       #f0ebff;
+  --surface:   #fefcff;
+  --surface2:  #f4effc;
+  --surface3:  #ece5f8;
+  --border:    rgba(140,120,180,.18);
+  --border2:   rgba(140,120,180,.32);
+  --text:      #2d2040;
+  --text2:     #5a4880;
+  --text3:     #9080b8;
+  --text4:     #c0b0d8;
+  --accent:    #a080d0;
+  --accent2:   #c4b0e8;
+  --red-soft:  #e8a0b8;
+  --shadow:    rgba(80,60,120,.06);
+  --shadow2:   rgba(80,60,120,.13);
+
+  /* pastel category palette */
+  --rose:      #f2b8d0;
+  --sage:      #b8d4c0;
+  --lavender:  #c9c0e8;
+  --peach:     #f5c9a0;
+  --sky:       #a8d4e8;
+  --butter:    #f0e0a0;
+  --lilac:     #d4b8e0;
+  --mint:      #a8e0d0;
+}
+
+/* ── Ocean Blue pastel theme ── */
+[data-theme="ocean"] {
+  --bg:        #f0f7ff;
+  --bg2:       #e4f1ff;
+  --surface:   #f8fcff;
+  --surface2:  #eaf4ff;
+  --surface3:  #d8ecfa;
+  --border:    rgba(100,150,200,.18);
+  --border2:   rgba(100,150,200,.32);
+  --text:      #0f2d48;
+  --text2:     #2a5880;
+  --text3:     #6090b8;
+  --text4:     #a8c8e0;
+  --accent:    #4a90d0;
+  --accent2:   #90c4e8;
+  --red-soft:  #e88090;
+  --shadow:    rgba(40,80,140,.06);
+  --shadow2:   rgba(40,80,140,.13);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  font-size: 15px;
+}
+
+/* subtle grain overlay */
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:9000; opacity:.5;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 500;
+  background: rgba(247,244,240,.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border2);
+  height: 62px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px;
+  box-shadow: 0 1px 20px var(--shadow);
+}
+.logo {
+  font-family: 'Lora', serif;
+  font-size: 1.15rem; font-weight: 600; font-style: italic;
+  color: var(--text);
+  letter-spacing: -.01em;
+}
+.logo span { color: var(--accent); }
+.nav-mid {
+  font-size: .78rem; color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  display: none; gap: 20px;
+}
+.nav-mid b { color: var(--text2); }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+
+.btn-nav {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  padding: 7px 16px; border-radius: 20px;
+  font-size: .8rem; font-weight: 500;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: all .2s; display: flex; align-items: center; gap: 6px;
+  display: none;
+}
+.btn-nav:hover { background: var(--surface2); border-color: var(--accent); color: var(--text); }
+.btn-nav.refresh svg { transition: transform .5s; }
+.btn-nav.refresh:hover svg { transform: rotate(180deg); }
+.btn-nav.signout:hover { color: var(--red-soft); border-color: var(--red-soft); }
+
+/* ── SETUP ── */
+#setup {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: calc(100vh - 62px);
+  padding: 40px 20px; gap: 28px; text-align: center;
+}
+
+.setup-bloom {
+  position: absolute; width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(201,192,232,.2) 0%, rgba(168,212,232,.1) 40%, transparent 70%);
+  pointer-events: none; animation: bloom 8s ease-in-out infinite alternate;
+}
+@keyframes bloom { from { transform: scale(1) rotate(0deg); } to { transform: scale(1.1) rotate(5deg); } }
+
+.hero {
+  font-family: 'Lora', serif;
+  font-size: clamp(2rem,4.5vw,3.2rem);
+  font-weight: 600; line-height: 1.2;
+  max-width: 520px; position: relative;
+}
+.hero em { font-style: italic; color: var(--accent); }
+.hero-sub {
+  color: var(--text2); max-width: 400px; line-height: 1.8;
+  font-size: .94rem; font-weight: 300; position: relative;
+}
+
+.setup-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 24px; padding: 28px;
+  width: 100%; max-width: 460px;
+  display: flex; flex-direction: column; gap: 14px;
+  box-shadow: 0 4px 32px var(--shadow2);
+  position: relative;
+}
+.sbox {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 18px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.slabel {
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--text3); font-family: 'DM Mono', monospace;
+}
+.key-row { display: flex; gap: 7px; }
+input[type=text], input[type=password], textarea {
+  background: var(--surface); border: 1px solid var(--border2);
+  color: var(--text); padding: 10px 14px; border-radius: 10px;
+  font-size: .88rem; font-family: 'DM Sans', sans-serif;
+  width: 100%; outline: none; transition: border-color .2s;
+}
+input:focus, textarea:focus { border-color: var(--accent); }
+textarea { resize: vertical; min-height: 70px; line-height: 1.6; }
+.eye {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 0 13px; color: var(--text3);
+  cursor: pointer; display: flex; align-items: center; flex-shrink: 0;
+  transition: color .15s;
+}
+.eye:hover { color: var(--text); }
+.hint { font-size: .73rem; color: var(--text3); line-height: 1.6; }
+.hint a { color: var(--accent); text-decoration: none; }
+.hint code {
+  font-family: 'DM Mono', monospace; background: var(--surface3);
+  padding: 1px 5px; border-radius: 4px; font-size: .75rem; color: var(--text2);
+}
+.saved-pill {
+  display: none; align-items: center; gap: 6px;
+  background: rgba(168,224,208,.2); border: 1px solid rgba(168,224,208,.4);
+  border-radius: 8px; padding: 7px 11px; font-size: .75rem; color: #5a9e8a;
+}
+
+.btn-google {
+  display: flex; align-items: center; justify-content: center; gap: 11px;
+  background: var(--surface); border: 1px solid var(--border2);
+  color: var(--text); padding: 13px 20px; border-radius: 12px;
+  font-size: .9rem; font-weight: 500; cursor: pointer;
+  transition: all .2s; font-family: 'DM Sans', sans-serif; width: 100%;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+.btn-google:hover { border-color: var(--accent); box-shadow: 0 4px 20px var(--shadow2); transform: translateY(-1px); }
+.btn-google svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+.btn-demo {
+  background: transparent; border: 1px dashed var(--border2); color: var(--text3);
+  padding: 10px 20px; border-radius: 12px; font-size: .83rem;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: all .2s; width: 100%;
+}
+.btn-demo:hover { color: var(--text2); border-color: var(--accent); }
+.or-div {
+  display: flex; align-items: center; gap: 10px;
+  color: var(--text4); font-size: .72rem;
+}
+.or-div::before, .or-div::after { content:''; flex:1; border-top: 1px solid var(--border2); }
+
+/* ── LOADING ── */
+#loading {
+  display: none; flex-direction: column; align-items: center;
+  justify-content: center; min-height: calc(100vh - 62px); gap: 20px;
+}
+.theme-toggle { gap: 6px; }
+.theme-toggle:hover { background: var(--surface2); }
+.spin {
+  width: 40px; height: 40px;
+  border: 2px solid var(--border2); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.lt { font-family: 'Lora', serif; font-size: 1rem; color: var(--text2); font-style: italic; }
+.pbar { width: 240px; height: 3px; background: var(--surface3); border-radius: 10px; overflow: hidden; }
+.pfill { height: 100%; background: linear-gradient(90deg, var(--rose), var(--lavender)); border-radius: 10px; transition: width .4s; width: 0; }
+.lsub { font-size: .75rem; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+/* ── APP ── */
+#app { display: none; }
+.layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 62px); }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  border-right: 1px solid var(--border2);
+  padding: 24px 12px;
+  position: sticky; top: 62px; height: calc(100vh - 62px);
+  overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
+  background: var(--surface);
+}
+.sb-sec {
+  font-size: .68rem; text-transform: uppercase; letter-spacing: .12em;
+  color: var(--text4); font-family: 'DM Mono', monospace;
+  padding: 14px 12px 5px;
+}
+.sbi {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 12px; border-radius: 10px; cursor: pointer;
+  color: var(--text2); font-size: .84rem; font-weight: 400;
+  transition: all .15s; user-select: none; gap: 6px;
+}
+.sbi:hover { background: var(--surface2); color: var(--text); }
+.sbi.on {
+  background: var(--surface2); color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border2);
+}
+.sbl { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.sbi-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sdot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.scnt {
+  font-family: 'DM Mono', monospace; font-size: .67rem;
+  background: var(--surface3); padding: 2px 7px;
+  border-radius: 100px; color: var(--text3); flex-shrink: 0;
+}
+.sb-add {
+  display: flex; align-items: center; gap: 8px; padding: 9px 12px;
+  color: var(--text3); font-size: .82rem; cursor: pointer;
+  border-radius: 10px; border: 1px dashed var(--border2);
+  margin-top: 6px; transition: all .15s;
+}
+.sb-add:hover { color: var(--text2); border-color: var(--accent); }
+
+/* ── CONTENT ── */
+.content { padding: 32px 36px; overflow-y: auto; }
+.chead {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 28px; flex-wrap: wrap;
+}
+.ctitle {
+  font-family: 'Lora', serif; font-size: 1.7rem;
+  font-weight: 600; color: var(--text);
+}
+.ctitle small {
+  font-family: 'DM Sans', sans-serif; font-size: .78rem;
+  color: var(--text3); font-weight: 400; display: block; margin-top: 3px;
+}
+.cctrl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.srch {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border2);
+  padding: 9px 14px; border-radius: 20px; transition: border-color .2s;
+  min-width: 200px; box-shadow: 0 2px 8px var(--shadow);
+}
+.srch:focus-within { border-color: var(--accent); }
+.srch input {
+  background: none; border: none; color: var(--text);
+  font-size: .84rem; flex: 1; outline: none; font-family: 'DM Sans', sans-serif;
+  padding: 0;
+}
+.vtog {
+  display: flex; background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 20px; padding: 3px; gap: 2px;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+.vbtn {
+  padding: 5px 10px; border-radius: 15px; border: none; background: none;
+  color: var(--text3); cursor: pointer; transition: all .15s; font-size: .88rem;
+}
+.vbtn.on { background: var(--surface2); color: var(--text); }
+
+/* ── CHANNEL GRID ── */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 12px; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 18px; padding: 16px;
+  display: flex; flex-direction: column; gap: 11px;
+  transition: all .22s; position: relative; overflow: hidden;
+  box-shadow: 0 2px 12px var(--shadow); cursor: default;
+}
+.card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--cc, var(--surface3)); opacity: .7;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px var(--shadow2);
+  border-color: var(--border2);
+}
+.card.sel { box-shadow: 0 0 0 2px var(--accent), 0 4px 16px var(--shadow2); }
+
+.ctop { display: flex; align-items: flex-start; gap: 9px; }
+.chk {
+  width: 17px; height: 17px; border: 1.5px solid var(--border2);
+  border-radius: 5px; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; cursor: pointer; transition: all .15s; font-size: .65rem;
+  margin-top: 2px; background: var(--surface);
+}
+.chk.on { background: var(--accent); border-color: var(--accent); color: white; }
+.av {
+  width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+  flex-shrink: 0; background: var(--surface3);
+  box-shadow: 0 2px 8px var(--shadow2);
+}
+.chi { flex: 1; min-width: 0; }
+.chn {
+  font-size: .86rem; font-weight: 500; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  line-height: 1.3;
+}
+.cdesc-preview {
+  font-size: .72rem; color: var(--text3); margin-top: 3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-style: italic; line-height: 1.4;
+}
+
+/* multi-tags */
+.tags-row {
+  display: flex; flex-wrap: wrap; gap: 4px;
+}
+.ctag {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 3px 9px; border-radius: 100px;
+  font-size: .64rem; font-weight: 500; letter-spacing: .02em;
+  cursor: pointer; border: 1px solid transparent;
+  background: var(--surface2); color: var(--text3);
+  transition: all .15s; white-space: nowrap;
+}
+.ctag.set { background: var(--tc, var(--surface2)); color: var(--tv, var(--text2)); border-color: var(--tb, transparent); }
+.ctag.add-tag { border: 1px dashed var(--border2); color: var(--text4); }
+.ctag.add-tag:hover { border-color: var(--accent); color: var(--text3); }
+
+.cfoot { display: flex; gap: 6px; margin-top: 2px; }
+.bsm {
+  flex: 1; padding: 7px 6px; border-radius: 10px;
+  border: 1px solid var(--border2); background: var(--bg2);
+  color: var(--text2); font-size: .72rem; cursor: pointer;
+  transition: all .15s; font-family: 'DM Sans', sans-serif;
+  display: flex; align-items: center; justify-content: center; gap: 3px;
+}
+.bsm:hover { background: var(--surface); border-color: var(--accent); color: var(--text); }
+
+/* ── LIST VIEW ── */
+.list { display: flex; flex-direction: column; gap: 7px; }
+.row {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 14px; padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px;
+  transition: all .15s; box-shadow: 0 2px 8px var(--shadow);
+}
+.row:hover { box-shadow: 0 4px 16px var(--shadow2); border-color: var(--accent); }
+.row.sel { box-shadow: 0 0 0 2px var(--accent); }
+.row img {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--surface3); flex-shrink: 0; object-fit: cover;
+}
+.rinfo { flex: 1; min-width: 0; }
+.rname { font-size: .88rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rdesc { font-size: .72rem; color: var(--text3); font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.rtags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.rrigh { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+/* ── DROPDOWN ── */
+.drop {
+  position: fixed; background: var(--surface);
+  border: 1px solid var(--border2); border-radius: 14px;
+  padding: 7px; z-index: 999; min-width: 180px;
+  box-shadow: 0 12px 40px var(--shadow2); display: none;
+}
+.drop.open { display: block; }
+.dopt {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 10px; border-radius: 9px; cursor: pointer;
+  font-size: .83rem; color: var(--text2); transition: all .12s;
+}
+.dopt:hover { background: var(--surface2); color: var(--text); }
+.dopt.active-tag { color: var(--text); }
+.dopt.active-tag::after { content: '✓'; margin-left: auto; color: var(--accent); font-size: .8rem; }
+.ddot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dsep { border-top: 1px solid var(--border); margin: 4px 0; }
+.drop-title {
+  font-size: .68rem; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--text4); font-family: 'DM Mono', monospace;
+  padding: 4px 10px 6px;
+}
+
+/* ── CHANNEL DETAIL PANEL ── */
+.detail-overlay {
+  position: fixed; inset: 0; background: rgba(58,48,40,.15);
+  backdrop-filter: blur(6px); z-index: 600;
+  display: none; align-items: center; justify-content: center;
+}
+.detail-overlay.open { display: flex; }
+.detail-panel {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 24px; padding: 32px;
+  width: 90%; max-width: 480px;
+  box-shadow: 0 20px 60px var(--shadow2);
+  display: flex; flex-direction: column; gap: 20px;
+  max-height: 90vh; overflow-y: auto;
+}
+.dp-top { display: flex; align-items: center; gap: 16px; }
+.dp-av { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--surface3); box-shadow: 0 4px 12px var(--shadow2); }
+.dp-name { font-family: 'Lora', serif; font-size: 1.2rem; font-weight: 600; }
+.dp-close {
+  margin-left: auto; background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 50%; width: 32px; height: 32px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text3); font-size: 1rem; transition: all .15s; flex-shrink: 0;
+}
+.dp-close:hover { color: var(--text); background: var(--surface3); }
+.dp-section { display: flex; flex-direction: column; gap: 8px; }
+.dp-label {
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--text3); font-family: 'DM Mono', monospace;
+}
+.dp-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.dp-tag-item {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--tc, var(--surface2)); color: var(--tv, var(--text2));
+  border: 1px solid var(--tb, var(--border2));
+  padding: 5px 10px; border-radius: 100px; font-size: .78rem;
+}
+.dp-tag-remove {
+  cursor: pointer; color: inherit; opacity: .6; font-size: .85rem;
+  line-height: 1; transition: opacity .15s;
+}
+.dp-tag-remove:hover { opacity: 1; }
+.dp-add-tag {
+  background: transparent; border: 1px dashed var(--border2);
+  color: var(--text3); padding: 5px 12px; border-radius: 100px;
+  font-size: .78rem; cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: all .15s;
+}
+.dp-add-tag:hover { border-color: var(--accent); color: var(--text2); }
+.btn-ok {
+  background: var(--accent); color: white; border: none;
+  padding: 10px 22px; border-radius: 12px; font-size: .88rem; font-weight: 500;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .2s;
+  align-self: flex-end;
+}
+.btn-ok:hover { background: #b89585; transform: translateY(-1px); }
+
+/* ── MOOD BOARD ── */
+.mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 16px; }
+.mcard {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 20px; padding: 24px; cursor: pointer;
+  transition: all .22s; position: relative; overflow: hidden;
+  box-shadow: 0 2px 12px var(--shadow);
+}
+.mcard::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 110%, var(--mc, transparent), transparent 65%);
+  opacity: .08; transition: opacity .2s; pointer-events: none;
+}
+.mcard:hover::after { opacity: .15; }
+.mcard:hover { transform: translateY(-3px); box-shadow: 0 10px 32px var(--shadow2); }
+.mnam { font-family: 'Lora', serif; font-size: 1.05rem; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 9px; }
+.mcnt { font-family: 'DM Mono', monospace; font-size: .7rem; color: var(--text3); background: var(--surface3); padding: 2px 8px; border-radius: 100px; }
+.mdesc { font-size: .78rem; color: var(--text3); line-height: 1.5; }
+.mfaces { display: flex; margin-top: 14px; }
+.mfaces img { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--surface); margin-left: -7px; background: var(--surface3); object-fit: cover; }
+.mfaces img:first-child { margin-left: 0; }
+.mcolor-bar { height: 3px; border-radius: 10px; margin-bottom: 16px; opacity: .5; }
+
+/* ── UNSUBSCRIBED HISTORY ── */
+.hist-list { display: flex; flex-direction: column; gap: 8px; }
+.hist-row {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 14px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 14px;
+  box-shadow: 0 2px 8px var(--shadow); opacity: .85;
+}
+.hist-av { width: 36px; height: 36px; border-radius: 50%; background: var(--surface3); flex-shrink: 0; object-fit: cover; filter: grayscale(.3); }
+.hist-info { flex: 1; min-width: 0; }
+.hist-name { font-size: .88rem; font-weight: 500; color: var(--text2); }
+.hist-date { font-size: .72rem; color: var(--text3); font-family: 'DM Mono', monospace; margin-top: 2px; }
+.hist-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.hist-tag {
+  padding: 2px 8px; border-radius: 100px; font-size: .65rem;
+  background: var(--surface3); color: var(--text3); border: 1px solid var(--border);
+}
+.hist-empty { text-align: center; padding: 60px 20px; color: var(--text4); }
+.hist-empty .ei { font-size: 2.5rem; margin-bottom: 12px; opacity: .3; }
+
+/* ── BULK BAR ── */
+.bulk {
+  position: fixed; bottom: 28px; left: 50%;
+  transform: translateX(-50%) translateY(120px);
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 20px; padding: 13px 20px;
+  display: flex; align-items: center; gap: 14px; z-index: 300;
+  box-shadow: 0 8px 32px var(--shadow2);
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1); white-space: nowrap;
+}
+.bulk.on { transform: translateX(-50%) translateY(0); }
+.bnum {
+  font-family: 'DM Mono', monospace; font-size: .78rem; color: var(--text3);
+  background: var(--bg2); padding: 3px 10px; border-radius: 100px;
+}
+.bbtns { display: flex; gap: 7px; }
+.bbtn {
+  padding: 7px 16px; border-radius: 12px; border: 1px solid var(--border2);
+  background: var(--bg2); color: var(--text2); font-size: .8rem; cursor: pointer;
+  transition: all .15s; font-family: 'DM Sans', sans-serif;
+}
+.bbtn:hover { border-color: var(--accent); color: var(--text); }
+.bbtn.clr { color: var(--text3); }
+
+/* ── MODALS ── */
+.ov {
+  position: fixed; inset: 0; background: rgba(58,48,40,.18);
+  backdrop-filter: blur(6px); z-index: 700;
+  display: none; align-items: center; justify-content: center;
+}
+.ov.open { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 24px; padding: 28px; max-width: 420px; width: 90%;
+  box-shadow: 0 20px 60px var(--shadow2); display: flex; flex-direction: column; gap: 14px;
+}
+.modal h2 { font-family: 'Lora', serif; font-size: 1.3rem; font-weight: 600; color: var(--text); }
+.modal p { color: var(--text2); font-size: .84rem; line-height: 1.6; margin-bottom: 4px; }
+.mact { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+.btn-cancel {
+  background: var(--bg2); border: 1px solid var(--border2); color: var(--text2);
+  padding: 9px 18px; border-radius: 10px; cursor: pointer;
+  font-size: .84rem; font-family: 'DM Sans', sans-serif; transition: all .15s;
+}
+.btn-cancel:hover { color: var(--text); }
+.color-row { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 4px; }
+.csw {
+  width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent; transition: transform .15s;
+}
+.csw:hover { transform: scale(1.15); }
+.csw.on { border-color: var(--text2); transform: scale(1.15); }
+.clist { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed; bottom: 28px; right: 28px;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 14px; padding: 12px 20px; font-size: .83rem;
+  z-index: 9999; transform: translateY(80px); opacity: 0;
+  transition: all .3s cubic-bezier(.34,1.56,.64,1);
+  max-width: 280px; pointer-events: none;
+  box-shadow: 0 8px 32px var(--shadow2); color: var(--text);
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+#toast.ok { border-color: var(--sage); background: rgba(184,212,192,.15); color: #4a8a62; }
+#toast.err { border-color: var(--rose); background: rgba(242,184,198,.15); color: #b05060; }
+
+/* ── ANIMS ── */
+@keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.card, .row, .hist-row { animation: fadeUp .3s ease both; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 10px; }
+
+@media(max-width:720px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .content { padding: 16px; }
+  nav { padding: 0 16px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">My <span>YouTube World</span></div>
+  <div class="nav-mid" id="nstats">
+    <span><b id="ns-t">0</b> subscriptions</span>
+    <span><b id="ns-d">0</b> tagged</span>
+  </div>
+  <div class="nav-right">
+    <button class="btn-nav theme-toggle" id="btn-theme" onclick="toggleTheme()" title="Switch theme" style="display:none">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      <span id="theme-label">Ocean</span>
+    </button>
+    <button class="btn-nav refresh" id="btn-refresh" onclick="doRefresh()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+      </svg>
+      Refresh
+    </button>
+    <button class="btn-nav signout" id="btn-so" onclick="signOut()">Sign out</button>
+  </div>
+</nav>
+
+<!-- SETUP -->
+<div id="setup">
+  <div class="setup-bloom"></div>
+  <div class="hero">Your YouTube world,<br><em>softly organized</em></div>
+  <p class="hero-sub">Fetch all your subscriptions, tag them by mood, and always know what to watch — whether you need calm, knowledge, or joy.</p>
+
+  <div class="setup-card">
+    <div class="sbox">
+      <div class="slabel">Step 1 — YouTube API Key</div>
+      <div class="saved-pill" id="saved-pill">✓ Key from last session</div>
+      <div class="key-row">
+        <input type="password" id="key-in" placeholder="AIzaSy...">
+        <button class="eye" onclick="toggleEye()">👁</button>
+      </div>
+      <p class="hint">
+        <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Google Cloud Console</a>
+        → enable <code>YouTube Data API v3</code> → Create Credentials → API Key
+      </p>
+    </div>
+
+    <div class="sbox">
+      <div class="slabel">Step 2 — Sign in with Google</div>
+      <p class="hint" style="margin-bottom:6px">A sign-in popup will verify it's you. Nothing leaves your browser.</p>
+      <button class="btn-google" onclick="startAuth()">
+        <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Sign in with Google
+      </button>
+      <p class="hint" style="margin-top:6px">
+        Need an OAuth Client ID?
+        <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Credentials page</a>
+        → Create OAuth 2.0 Client ID → Web application → add <code id="origin-lbl"></code> as authorized origin.
+      </p>
+    </div>
+
+    <div class="or-div">or skip for now</div>
+    <button class="btn-demo" onclick="demoMode()">Try with 60 demo channels</button>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="spin"></div>
+  <div class="lt" id="lt">Fetching your subscriptions…</div>
+  <div class="pbar"><div class="pfill" id="pfill"></div></div>
+  <div class="lsub" id="lsub"></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="content"><div id="content"></div></main>
+  </div>
+</div>
+
+<!-- DROPDOWN (multi-tag) -->
+<div class="drop" id="drop">
+  <div class="drop-title">Add / remove tag</div>
+  <div id="drop-inner"></div>
+</div>
+
+<!-- BULK BAR -->
+<div class="bulk" id="bulk">
+  <div class="bnum" id="bnum">0 selected</div>
+  <div class="bbtns">
+    <button class="bbtn" onclick="bulkTag()">Tag selected</button>
+    <button class="bbtn clr" onclick="clearSel()">Clear</button>
+  </div>
+</div>
+
+<!-- CHANNEL DETAIL PANEL -->
+<div class="detail-overlay" id="detail-ov" onclick="closeDetail(event)">
+  <div class="detail-panel" id="detail-panel">
+    <div class="dp-top">
+      <img class="dp-av" id="dp-av" src="" alt="">
+      <div>
+        <div class="dp-name" id="dp-name"></div>
+        <div style="font-size:.75rem;color:var(--text3);margin-top:3px" id="dp-cid"></div>
+      </div>
+      <button class="dp-close" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="dp-section">
+      <div class="dp-label">Tags</div>
+      <div class="dp-tags" id="dp-tags"></div>
+    </div>
+    <div class="dp-section">
+      <div class="dp-label">Why I subscribed</div>
+      <textarea id="dp-desc" placeholder="e.g. Found during lockdown, love their calm explainer style…" rows="3"></textarea>
+    </div>
+    <button class="btn-ok" onclick="saveDetail()">Save</button>
+  </div>
+</div>
+
+<!-- ADD CATEGORY MODAL -->
+<div class="ov" id="m-ac">
+  <div class="modal">
+    <h2>New Category</h2>
+    <p>Name your category and pick a color.</p>
+    <div style="display:flex;flex-direction:column;gap:13px">
+      <div>
+        <div class="dp-label" style="margin-bottom:6px">Name</div>
+        <input type="text" id="cn" placeholder="e.g. Cooking, Lo-fi, Science…">
+      </div>
+      <div>
+        <div class="dp-label" style="margin-bottom:6px">Color</div>
+        <div class="color-row" id="crow"></div>
+      </div>
+    </div>
+    <div class="mact">
+      <button class="btn-cancel" onclick="closeM('m-ac')">Cancel</button>
+      <button class="btn-ok" onclick="saveNewCat()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- BULK TAG MODAL -->
+<div class="ov" id="m-bt">
+  <div class="modal">
+    <h2>Tag <span id="bt-n"></span></h2>
+    <p>Choose a category to add to all selected channels.</p>
+    <div class="clist" id="bt-opts"></div>
+    <div class="mact">
+      <button class="btn-cancel" onclick="closeM('m-bt')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let channels    = [];   // current live subs
+let cats        = {};   // category definitions
+let tags        = {};   // channelId → string[] (multi-tag)
+let descs       = {};   // channelId → string
+let unsubHist   = [];   // [{id,title,thumb,channelId,tags,date}]
+let sel         = new Set();
+let filter      = 'all';
+let view        = 'grid';
+let apiKey      = '';
+let tok         = '';
+let picC        = '#f2b8c6';
+let picR        = '242,184,198';
+let activeDetail = null; // channelId open in detail panel
+
+document.getElementById('origin-lbl').textContent = window.location.origin || 'http://localhost:8000';
+
+// ── PALETTES ──
+const PAL = [
+  {c:'#f2b8c6',r:'242,184,198',n:'Rose'},
+  {c:'#b8d4c0',r:'184,212,192',n:'Sage'},
+  {c:'#c9c0e8',r:'201,192,232',n:'Lavender'},
+  {c:'#f5c9a0',r:'245,201,160',n:'Peach'},
+  {c:'#a8d4e8',r:'168,212,232',n:'Sky'},
+  {c:'#f0e0a0',r:'240,224,160',n:'Butter'},
+  {c:'#d4b8e0',r:'212,184,224',n:'Lilac'},
+  {c:'#a8e0d0',r:'168,224,208',n:'Mint'},
+];
+
+const DCATS = {
+  wellness:      {n:'Wellness',     c:'#b8d4c0',r:'184,212,192', d:'Mental health & mindfulness'},
+  soothing:      {n:'Soothing',     c:'#a8e0d0',r:'168,224,208', d:'Calm, relaxing & peaceful'},
+  knowledge:     {n:'Knowledge',    c:'#c9c0e8',r:'201,192,232', d:'Learning & deep dives'},
+  news:          {n:'News',         c:'#f2b8c6',r:'242,184,198', d:'Current events & news'},
+  entertainment: {n:'Entertainment',c:'#f5c9a0',r:'245,201,160', d:'Fun & general entertainment'},
+  music:         {n:'Music',        c:'#d4b8e0',r:'212,184,224', d:'Music & songs'},
+  tech:          {n:'Tech',         c:'#a8d4e8',r:'168,212,232', d:'Tech & coding'},
+  fitness:       {n:'Fitness',      c:'#f0e0a0',r:'240,224,160', d:'Exercise & health'},
+};
+
+// ══════════════════════════════════════════
+// PERSIST
+// ══════════════════════════════════════════
+function loadP() {
+  try {
+    const d = JSON.parse(localStorage.getItem('ss5') || '{}');
+    tags      = d.tags  || {};
+    descs     = d.descs || {};
+    cats      = d.cats  || JSON.parse(JSON.stringify(DCATS));
+    unsubHist = d.hist  || [];
+    const k   = localStorage.getItem('ss_k');
+    if (k) { apiKey = k; document.getElementById('key-in').value = k; document.getElementById('saved-pill').style.display = 'flex'; }
+    const lv = JSON.parse(localStorage.getItem('ss_lv') || '{}');
+    lastVideos = lv;
+  } catch { cats = JSON.parse(JSON.stringify(DCATS)); }
+}
+
+// Call this after fetching to purge any false-positive history entries
+async function pruneHistory() {
+  if (!channels.length || !unsubHist.length) return;
+
+  const liveChannelIds = new Set(channels.map(c => c.channelId));
+
+  // Step 1 — remove any that ARE already in the live fetched list (fast path)
+  const stillNeedVerifying = [];
+  unsubHist = unsubHist.filter(h => {
+    if (liveChannelIds.has(h.channelId)) return false; // confirmed live, drop from history
+    stillNeedVerifying.push(h);
+    return true;
+  });
+
+  // Step 2 — for anything NOT in the bulk fetch, ask YouTube directly
+  // The bulk fetch randomly skips certain channels (The Wire, Masters' Union etc.)
+  // forChannelId is a reliable direct check
+  if (!stillNeedVerifying.length || !tok) return;
+
+  const confirmed = [];
+  for (const h of stillNeedVerifying) {
+    if (!h.channelId) { confirmed.push(h); continue; }
+    try {
+      const url = `https://www.googleapis.com/youtube/v3/subscriptions?part=snippet&mine=true&forChannelId=${h.channelId}&key=${apiKey}`;
+      const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + tok } });
+      const j   = await res.json();
+      if (j.items && j.items.length > 0) {
+        // Still subscribed — add back to channels list so it shows in All Channels
+        const it = j.items[0];
+        const recovered = {
+          id:        it.id,
+          title:     it.snippet.title,
+          thumb:     it.snippet.thumbnails?.default?.url || h.thumb || '',
+          channelId: h.channelId,
+        };
+        if (!channels.find(c => c.channelId === h.channelId)) {
+          channels.push(recovered);
+          console.log(`Recovered "${recovered.title}" back into channels list`);
+        }
+        // Drop from history — they're still subscribed
+      } else {
+        confirmed.push(h); // truly unsubscribed — keep in history
+      }
+    } catch(e) {
+      confirmed.push(h); // on error, keep in history (safe default)
+    }
+  }
+
+  // Re-sort channels alphabetically after adding recovered ones
+  channels.sort((a, b) => a.title.localeCompare(b.title));
+
+  const before = unsubHist.length;
+  unsubHist = confirmed;
+  if (unsubHist.length < before) {
+    saveP();
+    const removed = before - unsubHist.length;
+    toast(`Recovered ${removed} channel${removed === 1 ? '' : 's'} back into your list ✓`, 'ok');
+  }
+}
+function saveP() {
+  localStorage.setItem('ss5', JSON.stringify({ tags, descs, cats, hist: unsubHist }));
+}
+loadP();
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+function startAuth() {
+  const k = document.getElementById('key-in').value.trim();
+  if (!k) { toast('Paste your API key first', 'err'); return; }
+  apiKey = k; localStorage.setItem('ss_k', k);
+
+  let cid = localStorage.getItem('ss_cid') || '';
+  if (!cid) {
+    cid = prompt(
+      'One-time setup — OAuth 2.0 Client ID\n\n' +
+      'console.cloud.google.com → APIs & Services → Credentials\n' +
+      '→ Create OAuth 2.0 Client ID → Web application\n' +
+      '→ Authorized JavaScript origins: add ' + window.location.origin + '\n\n' +
+      'Paste your Client ID here:'
+    ) || '';
+    if (!cid.trim()) { toast('Client ID required', 'err'); return; }
+    localStorage.setItem('ss_cid', cid.trim());
+  }
+
+  if (typeof google === 'undefined') { toast('Google script still loading, wait a second…', 'err'); return; }
+
+  try {
+    google.accounts.oauth2.initTokenClient({
+      client_id: cid.trim(),
+      scope: 'https://www.googleapis.com/auth/youtube.readonly',
+      callback: async (resp) => {
+        if (resp.error) { toast('Sign-in error: ' + resp.error, 'err'); return; }
+        tok = resp.access_token;
+        show('loading');
+        try { await fetchSubs(); launchApp(); }
+        catch(e) { show('setup'); toast('Error: ' + e.message, 'err'); console.error(e); }
+      }
+    }).requestAccessToken({ prompt: 'select_account' });
+  } catch(e) {
+    console.error('Sign-in error:', e);
+    toast('Sign-in failed: ' + (e.message || e) + ' — try again', 'err');
+  }
+}
+
+function signOut() {
+  tok = ''; channels = [];
+  show('setup');
+  document.getElementById('nstats').style.display = 'none';
+  document.getElementById('btn-refresh').style.display = 'none';
+  document.getElementById('btn-theme').style.display = 'none';
+  document.getElementById('btn-so').style.display = 'none';
+}
+
+// ══════════════════════════════════════════
+// FETCH
+// ══════════════════════════════════════════
+// Single pass through all pages with a given order
+async function fetchOnce(orderParam, progressBase, progressLabel) {
+  const result = [];
+  let pt = '', page = 0;
+  do {
+    page++;
+    setL(`Fetching subscriptions… ${progressLabel}`, `${result.length} found so far (page ${page})`);
+    setP(progressBase + Math.min(page * 2, 25));
+    let url = `https://www.googleapis.com/youtube/v3/subscriptions?part=snippet&mine=true&maxResults=50&order=${orderParam}&key=${apiKey}`;
+    if (pt) url += '&pageToken=' + pt;
+    const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + tok } });
+    if (!res.ok) {
+      const j = await res.json().catch(() => ({}));
+      const m = j?.error?.message || `HTTP ${res.status}`;
+      if (res.status === 401) throw new Error('Auth expired — please sign in again');
+      if (res.status === 403) throw new Error(m + ' — Is YouTube Data API v3 enabled?');
+      throw new Error(m);
+    }
+    const j = await res.json();
+    for (const it of j.items || []) {
+      result.push({ id: it.id, title: it.snippet.title,
+        thumb: it.snippet.thumbnails?.default?.url || '',
+        channelId: it.snippet.resourceId?.channelId || '' });
+    }
+    pt = j.nextPageToken || '';
+    if (pt) await sleep(100);
+  } while (pt);
+  return result;
+}
+
+// Fetch 3 times with different orderings and merge results.
+// YouTube API randomly skips channels on pagination — multiple passes catch them all.
+async function fetchSubs() {
+  const pass1 = await fetchOnce('alphabetical', 5,  'pass 1/3');
+  const pass2 = await fetchOnce('relevance',    35, 'pass 2/3');
+  const pass3 = await fetchOnce('alphabetical', 65, 'pass 3/3');
+
+  // Merge all 3 — deduplicate by channelId
+  const merged = new Map();
+  for (const c of [...pass1, ...pass2, ...pass3]) {
+    if (!merged.has(c.channelId) || (!merged.get(c.channelId).thumb && c.thumb)) {
+      merged.set(c.channelId, c);
+    }
+  }
+
+  setP(100);
+  const fresh = Array.from(merged.values()).sort((a, b) => a.title.localeCompare(b.title));
+  setL('Done!', `${fresh.length} subscriptions found`);
+
+  // Fetch last video date for each channel in batches of 50
+  await fetchLastVideoDates(fresh);
+  return fresh;
+}
+
+// Cache: channelId -> { date: 'DD Mon YYYY', ago: '3 days ago' }
+let lastVideos = {};
+
+async function fetchLastVideoDates(channelList) {
+  // Load saved cache first
+  try {
+    const saved = JSON.parse(localStorage.getItem('ss_lv') || '{}');
+    lastVideos = saved;
+  } catch { lastVideos = {}; }
+
+  // Only fetch channels we don't have cached (or cache is older than 24hrs)
+  const now = Date.now();
+  const DAY = 86400000;
+  const toFetch = channelList.filter(c => {
+    const cached = lastVideos[c.channelId];
+    return !cached || (now - (cached.ts || 0)) > DAY;
+  });
+
+  if (!toFetch.length) return;
+
+  setL('Fetching last video dates…', `0 / ${toFetch.length} channels`);
+
+  // Batch: YouTube search API allows one channel at a time but we can parallelise in groups
+  const BATCH = 10;
+  for (let i = 0; i < toFetch.length; i += BATCH) {
+    const batch = toFetch.slice(i, i + BATCH);
+    setL('Fetching last video dates…', `${i} / ${toFetch.length} channels`);
+    await Promise.all(batch.map(async (c) => {
+      try {
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${c.channelId}&maxResults=1&order=date&type=video&key=${apiKey}`;
+        const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + tok } });
+        const j   = await res.json();
+        if (j.items && j.items.length > 0) {
+          const published = j.items[0].snippet.publishedAt;
+          const d = new Date(published);
+          lastVideos[c.channelId] = {
+            ts:   Date.now(),
+            date: d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }),
+            ago:  timeAgo(d),
+          };
+        } else {
+          lastVideos[c.channelId] = { ts: Date.now(), date: 'No videos', ago: '' };
+        }
+      } catch(e) { /* skip on error */ }
+    }));
+    // Save progress as we go
+    localStorage.setItem('ss_lv', JSON.stringify(lastVideos));
+    await sleep(50);
+  }
+  localStorage.setItem('ss_lv', JSON.stringify(lastVideos));
+}
+
+function timeAgo(date) {
+  const diff = Date.now() - date.getTime();
+  const days  = Math.floor(diff / 86400000);
+  const weeks = Math.floor(days / 7);
+  const months= Math.floor(days / 30);
+  const years = Math.floor(days / 365);
+  if (days < 1)    return 'today';
+  if (days === 1)  return 'yesterday';
+  if (days < 7)    return `${days} days ago`;
+  if (weeks === 1) return '1 week ago';
+  if (weeks < 5)   return `${weeks} weeks ago`;
+  if (months === 1)return '1 month ago';
+  if (months < 12) return `${months} months ago`;
+  if (years === 1) return '1 year ago';
+  return `${years} years ago`;
+}
+
+async function doRefresh() {
+  const ok = await ensureToken();
+  if (!ok) { toast('Could not refresh sign-in — please sign in again', 'err'); show('setup'); return; }
+  const btn = document.getElementById('btn-refresh');
+  btn.disabled = true;
+  toast('Refreshing…');
+  try {
+    const fresh = await fetchSubs();
+
+    // Use channelId as the stable key — subscription IDs can change between fetches
+    const freshChannelIds = new Set(fresh.map(c => c.channelId));
+    const oldChannelIds   = new Set(channels.map(c => c.channelId));
+
+    // Only mark as unsubscribed if channelId is completely gone from the full fresh list
+    const today = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' });
+    channels.forEach(ch => {
+      if (!freshChannelIds.has(ch.channelId)) {
+        // Don't add duplicates to history
+        if (!unsubHist.find(h => h.channelId === ch.channelId)) {
+          unsubHist.unshift({
+            id: ch.id, title: ch.title, thumb: ch.thumb,
+            channelId: ch.channelId,
+            tags: tags[ch.id] || [],
+            desc: descs[ch.id] || '',
+            date: today,
+          });
+        }
+      }
+    });
+
+    const newChannels = fresh.filter(c => !oldChannelIds.has(c.channelId));
+    channels = fresh;
+    await pruneHistory(); // verify history entries against API — removes falsely flagged channels
+    saveP();
+    render();
+    const removed = Array.from(oldChannelIds).filter(id => !freshChannelIds.has(id)).length;
+    if (newChannels.length || removed) toast(`+${newChannels.length} new · ${removed} unsubscribed`, 'ok');
+    else toast('All up to date!', 'ok');
+  } catch(e) {
+    toast('Refresh failed: ' + e.message, 'err');
+  }
+  btn.disabled = false;
+}
+
+async function launchApp() {
+  channels = arguments[0] || channels;
+  await pruneHistory(); // verify each history entry directly with YouTube API
+  show('app');
+  document.getElementById('nstats').style.display = 'flex';
+  document.getElementById('btn-refresh').style.display = 'flex';
+  document.getElementById('btn-theme').style.display = 'flex';
+  document.getElementById('btn-so').style.display = 'flex';
+  render();
+  toast(`Loaded ${channels.length} subscriptions ✨`, 'ok');
+}
+
+// first load with fetched data
+async function fetchAndLaunch() {
+  const data = await fetchSubs();
+  channels = data;
+  launchApp();
+}
+
+function setL(t, s = '') { document.getElementById('lt').textContent = t; document.getElementById('lsub').textContent = s; }
+function setP(p) { document.getElementById('pfill').style.width = p + '%'; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// ══════════════════════════════════════════
+// AUTH FLOW FIX — re-wire startAuth to use fetchAndLaunch
+// ══════════════════════════════════════════
+// (already handled above via fetchSubs returning data)
+
+// override startAuth callback to use fetchAndLaunch
+const _startAuth = startAuth;
+// startAuth is fine as written — fetchSubs returns fresh list and sets channels
+
+// ══════════════════════════════════════════
+// DEMO
+// ══════════════════════════════════════════
+function demoMode() {
+  channels = DEMO();
+  show('app');
+  document.getElementById('nstats').style.display = 'flex';
+  document.getElementById('btn-refresh').style.display = 'flex';
+  document.getElementById('btn-theme').style.display = 'flex';
+  document.getElementById('btn-so').style.display = 'flex';
+  render();
+  toast('Demo: 60 sample channels loaded', 'ok');
+}
+
+function DEMO() {
+  return ['Headspace','Calm Meditation','Kurzgesagt','Veritasium','lofi girl',
+    'BBC News','MrBeast','Mark Rober','CGP Grey','Wendover Productions',
+    'The Minimalists','Matt D\'Avella','Yoga with Adriene','AthleanX','Linus Tech Tips',
+    'MKBHD','Tasty','Gordon Ramsay','National Geographic','TED','TEDx Talks',
+    'Alan Watts','Eckhart Tolle','Breathe and Flow','3Blue1Brown','Computerphile',
+    'CrashCourse','Vice News','DW News','Smarter Every Day','Tom Scott','Fireship',
+    'Traversy Media','Jeff Nippard','SciShow','Real Engineering','Primitive Technology',
+    'Huberman Lab','Lex Fridman','Ali Abdaal','Half as Interesting','Johnny Harris',
+    'Abroad in Japan','Drew Binsky','Yes Theory','Doctor Mike','Healthy Gamer GG',
+    'The School of Life','Mindful Movement','Nu Meditation','Jason Stephenson',
+    'Greenred Productions','Patrick Willems','Kharma Medic','Andrew Huberman',
+    'Jordan Peterson','Gary Vee','Simon Sinek','Sadhguru','Jay Shetty']
+    .map((name, i) => ({ id: 'd' + i, title: name, channelId: 'UC' + i,
+      thumb: `https://api.dicebear.com/8.x/initials/svg?seed=${encodeURIComponent(name)}&backgroundColor=f0ece6&fontFamily=Georgia&fontSize=36&fontWeight=500` }));
+}
+
+// ══════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════
+function render() { updateStats(); renderSB(); dispatch(); }
+
+function updateStats() {
+  document.getElementById('ns-t').textContent = channels.length;
+  document.getElementById('ns-d').textContent = channels.filter(c => (tags[c.id] || []).length > 0).length;
+}
+
+function dispatch() {
+  if (filter === 'moodboard')   renderMB();
+  else if (filter === 'history') renderHistory();
+  else                           renderCH();
+}
+
+function renderSB() {
+  const sb  = document.getElementById('sidebar');
+  const uc  = channels.filter(c => !(tags[c.id] || []).length).length;
+  const hc  = unsubHist.length;
+
+  let h = ni('all',            'All Channels',       channels.length)
+        + ni('uncategorized',  'Untagged',            uc)
+        + ni('moodboard',      'Mood Board',          null)
+        + ni('history',        'Unsubscribed',        hc, true)
+        + '<div class="sb-sec">Categories</div>';
+
+  Object.entries(cats).forEach(([k, cat]) => {
+    const n = channels.filter(c => (tags[c.id] || []).includes(k)).length;
+    h += `<div class="sbi${filter===k?' on':''}" onclick="setF('${k}')">
+      <div class="sbl">
+        <span class="sdot" style="background:${cat.c}"></span>
+        <span class="sbi-name">${esc(cat.n)}</span>
+      </div>
+      <span class="scnt">${n}</span>
+    </div>`;
+  });
+
+  h += '<div class="sb-add" onclick="openAC()">+ New Category</div>';
+  sb.innerHTML = h;
+}
+
+function ni(k, lb, cnt, warn = false) {
+  const icons = { all:'◈', uncategorized:'◇', moodboard:'⬡', history:'◉' };
+  return `<div class="sbi${filter===k?' on':''}" onclick="setF('${k}')">
+    <div class="sbl">
+      <span style="font-size:.9rem;opacity:.6">${icons[k]||'○'}</span>
+      <span class="sbi-name"${warn&&cnt?` style="color:var(--red-soft)"`:''}>${lb}</span>
+    </div>
+    ${cnt !== null ? `<span class="scnt"${warn&&cnt?` style="background:rgba(232,160,168,.2);color:var(--red-soft)"`:''}}>${cnt}</span>` : ''}
+  </div>`;
+}
+
+function setF(f) { filter = f; render(); }
+
+function gf(q = '') {
+  let l = [...channels]; // always work on a copy
+  if (filter === 'uncategorized')               l = l.filter(c => !(tags[c.id] || []).length);
+  else if (filter !== 'all' && filter !== 'moodboard' && filter !== 'history')
+                                                l = l.filter(c => (tags[c.id] || []).includes(filter));
+  if (q) l = l.filter(c => c.title.toLowerCase().includes(q.toLowerCase()));
+  return l.sort((a, b) => a.title.localeCompare(b.title)); // always alphabetical
+}
+
+// ── CHANNELS ──
+function renderCH() {
+  const area  = document.getElementById('content');
+  const label = filter === 'all' ? 'All Channels' : filter === 'uncategorized' ? 'Untagged' : cats[filter]?.n || filter;
+  const list  = gf();
+  area.innerHTML = `
+    <div class="chead">
+      <div class="ctitle">${esc(label)}<small>${list.length} channels</small></div>
+      <div class="cctrl">
+        <div class="srch">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input placeholder="Search channels…" id="qi" oninput="onSrch(this.value)">
+        </div>
+        <div class="vtog">
+          <button class="vbtn${view==='grid'?' on':''}" onclick="setV('grid')">⊞</button>
+          <button class="vbtn${view==='list'?' on':''}" onclick="setV('list')">☰</button>
+        </div>
+      </div>
+    </div>
+    <div id="chw"></div>`;
+  paint(list);
+}
+
+function paint(list) {
+  const w = document.getElementById('chw'); if (!w) return;
+  if (!list.length) { w.innerHTML = '<div class="hist-empty"><div class="ei">✦</div><p style="color:var(--text3);font-size:.88rem">Nothing here yet</p></div>'; return; }
+  w.className = view === 'grid' ? 'grid' : 'list';
+  w.innerHTML = list.map((c, i) => view === 'grid' ? cH(c, i) : rH(c, i)).join('');
+}
+
+function tagColor(k) {
+  if (!cats[k]) return { tc: 'var(--surface2)', tv: 'var(--text3)', tb: 'var(--border)' };
+  const cat = cats[k];
+  return {
+    tc: `rgba(${cat.r},.18)`,
+    tv: `color-mix(in srgb, ${cat.c} 60%, #3a3028)`,
+    tb: `rgba(${cat.r},.35)`,
+  };
+}
+
+function renderTagsHTML(id, limit = 3) {
+  const t = tags[id] || [];
+  if (!t.length) return `<span class="ctag add-tag" onclick="openD('${id}',event)">+ tag</span>`;
+  let html = t.slice(0, limit).map(k => {
+    const {tc,tv,tb} = tagColor(k);
+    return `<span class="ctag set" style="--tc:${tc};--tv:${tv};--tb:${tb}">${esc(cats[k]?.n || k)}</span>`;
+  }).join('');
+  if (t.length > limit) html += `<span class="ctag" style="background:var(--surface3);color:var(--text4)">+${t.length - limit}</span>`;
+  html += `<span class="ctag add-tag" onclick="openD('${id}',event)">+</span>`;
+  return html;
+}
+
+function cH(c, i) {
+  const isSel = sel.has(c.id);
+  const d     = descs[c.id] || '';
+  const tlist = tags[c.id] || [];
+  const topC  = tlist.length ? (cats[tlist[0]]?.c || 'var(--surface3)') : 'var(--surface3)';
+  return `<div class="card${isSel?' sel':''}" id="c-${c.id}"
+    style="--cc:${topC};animation-delay:${Math.min(i*.02,.5)}s">
+    <div class="ctop">
+      <div class="chk${isSel?' on':''}" onclick="tSel('${c.id}',event)">${isSel?'✓':''}</div>
+      <img class="av" src="${c.thumb}" alt="${esc(c.title)}"
+        onerror="this.src='https://api.dicebear.com/8.x/initials/svg?seed=${encodeURIComponent(c.title)}&backgroundColor=f0ece6&fontFamily=Georgia&fontSize=38&fontWeight=500'"
+        onclick="openDetail('${c.id}')" style="cursor:pointer">
+      <div class="chi" onclick="openDetail('${c.id}')" style="cursor:pointer">
+        <div class="chn" title="${esc(c.title)}">${esc(c.title)}</div>
+      </div>
+    </div>
+    <div class="tags-row">${renderTagsHTML(c.id)}</div>
+    ${lastVideos[c.channelId]?.ago ? `<div style="font-size:.68rem;color:var(--text4);font-family:'DM Mono',monospace;margin-top:-2px">Last video: ${lastVideos[c.channelId].ago}</div>` : ''}
+    ${d ? `<div class="cdesc-preview" style="font-size:.74rem;color:var(--text3);font-style:italic;line-height:1.5;padding-top:1px">${esc(d)}</div>` : ''}
+    <div class="cfoot">
+      <button class="bsm" onclick="openDetail('${c.id}')">Edit</button>
+      <button class="bsm" onclick="goYT('${c.channelId}')">Visit</button>
+    </div>
+  </div>`;
+}
+
+function rH(c, i) {
+  const isSel = sel.has(c.id);
+  const d     = descs[c.id] || '';
+  return `<div class="row${isSel?' sel':''}" id="r-${c.id}" style="animation-delay:${Math.min(i*.018,.4)}s">
+    <div class="chk${isSel?' on':''}" onclick="tSel('${c.id}',event)">${isSel?'✓':''}</div>
+    <img src="${c.thumb}" onclick="openDetail('${c.id}')" style="cursor:pointer"
+      onerror="this.src='https://api.dicebear.com/8.x/initials/svg?seed=${encodeURIComponent(c.title)}&backgroundColor=f0ece6'">
+    <div class="rinfo">
+      <div class="rname" onclick="openDetail('${c.id}')" style="cursor:pointer">${esc(c.title)}</div>
+      ${lastVideos[c.channelId]?.ago ? `<div style="font-size:.68rem;color:var(--text4);font-family:'DM Mono',monospace;margin-top:1px">Last video: ${lastVideos[c.channelId].ago}</div>` : ''}
+      <div class="rtags">${renderTagsHTML(c.id, 4)}</div>
+      ${d ? `<div class="rdesc">${esc(d)}</div>` : ''}
+    </div>
+    <div class="rrigh">
+      <button class="bsm" onclick="goYT('${c.channelId}')">Visit</button>
+    </div>
+  </div>`;
+}
+
+// ── MOOD BOARD ──
+function renderMB() {
+  const area = document.getElementById('content');
+  const uc   = channels.filter(c => !(tags[c.id] || []).length).length;
+  const cards = Object.entries(cats).map(([k, cat]) => {
+    const chs   = channels.filter(c => (tags[c.id] || []).includes(k));
+    const faces = chs.slice(0,6).map(c =>
+      `<img src="${c.thumb}" onerror="this.src='https://api.dicebear.com/8.x/initials/svg?seed=${encodeURIComponent(c.title)}&backgroundColor=f0ece6'">`
+    ).join('');
+    return `<div class="mcard" style="--mc:${cat.c}" onclick="setF('${k}')">
+      <div class="mcolor-bar" style="background:${cat.c}"></div>
+      <div class="mnam">${esc(cat.n)}<span class="mcnt">${chs.length}</span></div>
+      <div class="mdesc">${esc(cat.d || '')}</div>
+      ${faces ? `<div class="mfaces">${faces}</div>` : ''}
+    </div>`;
+  }).join('');
+  area.innerHTML = `
+    <div class="chead">
+      <div class="ctitle">Mood Board<small>Pick a vibe, find your channels</small></div>
+    </div>
+    ${uc > 0 ? `<div style="background:rgba(245,201,160,.2);border:1px solid rgba(245,201,160,.5);border-radius:12px;padding:12px 18px;font-size:.83rem;color:var(--text2);margin-bottom:20px">
+      <b>${uc} channels</b> haven't been tagged yet — visit Untagged to organize them.
+    </div>` : ''}
+    <div class="mgrid">${cards}</div>`;
+}
+
+// ── HISTORY ──
+function renderHistory() {
+  const area = document.getElementById('content');
+  area.innerHTML = `
+    <div class="chead">
+      <div class="ctitle">Unsubscribed<small>${unsubHist.length} channels · detected on refresh</small></div>
+      ${unsubHist.length ? `<button class="bsm" style="align-self:flex-start;padding:8px 16px;border-radius:10px" onclick="clearHistory()">Clear history</button>` : ''}
+    </div>
+    <div id="hist-wrap"></div>`;
+  const w = document.getElementById('hist-wrap');
+  if (!unsubHist.length) {
+    w.innerHTML = '<div class="hist-empty"><div class="ei">✦</div><p style="color:var(--text3);font-size:.88rem">No history yet — channels you unsubscribe from on YouTube will appear here after a Refresh</p></div>';
+    return;
+  }
+  w.className = 'hist-list';
+  w.innerHTML = unsubHist.map((h, i) => {
+    const tagHtml = (h.tags || []).map(k =>
+      `<span class="hist-tag">${esc(cats[k]?.n || k)}</span>`
+    ).join('');
+    return `<div class="hist-row" style="animation-delay:${Math.min(i*.02,.5)}s">
+      <img class="hist-av" src="${h.thumb}"
+        onerror="this.src='https://api.dicebear.com/8.x/initials/svg?seed=${encodeURIComponent(h.title)}&backgroundColor=f0ece6'">
+      <div class="hist-info">
+        <div class="hist-name">${esc(h.title)}</div>
+        <div class="hist-date">Unsubscribed on ${h.date}</div>
+        ${tagHtml ? `<div class="hist-tags">${tagHtml}</div>` : ''}
+        ${h.desc ? `<div style="font-size:.72rem;color:var(--text3);font-style:italic;margin-top:4px">${esc(h.desc)}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// DETAIL PANEL
+// ══════════════════════════════════════════
+function openDetail(id) {
+  const ch = channels.find(c => c.id === id); if (!ch) return;
+  activeDetail = id;
+
+  document.getElementById('dp-av').src   = ch.thumb || `https://api.dicebear.com/8.x/initials/svg?seed=${encodeURIComponent(ch.title)}&backgroundColor=f0ece6`;
+  document.getElementById('dp-av').onerror = function(){ this.src = `https://api.dicebear.com/8.x/initials/svg?seed=${encodeURIComponent(ch.title)}&backgroundColor=f0ece6`; };
+  document.getElementById('dp-name').textContent = ch.title;
+  document.getElementById('dp-cid').textContent  = ch.channelId;
+  document.getElementById('dp-desc').value       = descs[id] || '';
+
+  renderDetailTags(id);
+  document.getElementById('detail-ov').classList.add('open');
+}
+
+function renderDetailTags(id) {
+  const ct   = document.getElementById('dp-tags');
+  const tArr = tags[id] || [];
+  let html   = tArr.map(k => {
+    const {tc,tv,tb} = tagColor(k);
+    return `<div class="dp-tag-item" style="--tc:${tc};--tv:${tv};--tb:${tb}">
+      ${esc(cats[k]?.n || k)}
+      <span class="dp-tag-remove" onclick="removeTag('${id}','${k}')">✕</span>
+    </div>`;
+  }).join('');
+
+  // add-tag dropdown trigger
+  html += `<button class="dp-add-tag" onclick="openTagPicker('${id}',event)">+ Add tag</button>`;
+  ct.innerHTML = html;
+}
+
+function removeTag(id, k) {
+  tags[id] = (tags[id] || []).filter(t => t !== k);
+  if (!tags[id].length) delete tags[id];
+  saveP();
+  renderDetailTags(id);
+  patchCard(id);
+  updateStats(); renderSB();
+}
+
+function openTagPicker(id, e) {
+  e.stopPropagation();
+  const dd = document.getElementById('drop');
+  const cur = tags[id] || [];
+  document.getElementById('drop-inner').innerHTML =
+    Object.entries(cats).map(([k, cat]) => {
+      const has = cur.includes(k);
+      return `<div class="dopt${has?' active-tag':''}" onclick="toggleTag('${id}','${k}')">
+        <span class="ddot" style="background:${cat.c}"></span>${esc(cat.n)}
+      </div>`;
+    }).join('');
+  const r = e.target.getBoundingClientRect();
+  dd.style.left = Math.min(r.left, window.innerWidth - 200) + 'px';
+  dd.style.top  = (r.bottom + 6) + 'px';
+  dd.classList.add('open');
+}
+
+function toggleTag(id, k) {
+  if (!tags[id]) tags[id] = [];
+  const idx = tags[id].indexOf(k);
+  if (idx >= 0) tags[id].splice(idx, 1); else tags[id].push(k);
+  if (!tags[id].length) delete tags[id];
+  saveP();
+  if (activeDetail === id) renderDetailTags(id);
+  patchCard(id);
+  updateStats(); renderSB();
+  // re-render dropdown to show check marks
+  const dd = document.getElementById('drop');
+  if (dd.classList.contains('open')) {
+    const cur = tags[id] || [];
+    document.getElementById('drop-inner').innerHTML =
+      Object.entries(cats).map(([k2, cat]) => {
+        const has = cur.includes(k2);
+        return `<div class="dopt${has?' active-tag':''}" onclick="toggleTag('${id}','${k2}')">
+          <span class="ddot" style="background:${cat.c}"></span>${esc(cat.n)}
+        </div>`;
+      }).join('');
+  }
+}
+
+function openD(id, e) {
+  e.stopPropagation();
+  openTagPicker(id, e);
+}
+
+function saveDetail() {
+  if (!activeDetail) return;
+  descs[activeDetail] = document.getElementById('dp-desc').value.trim();
+  saveP();
+  patchCard(activeDetail);
+  closeDetail();
+  toast('Saved ✓', 'ok');
+}
+
+function closeDetail(e) {
+  if (e && e.target !== document.getElementById('detail-ov')) return;
+  document.getElementById('detail-ov').classList.remove('open');
+  activeDetail = null;
+}
+
+function patchCard(id) {
+  const ch  = channels.find(c => c.id === id); if (!ch) return;
+  const idx = gf().findIndex(c => c.id === id);
+  const html = view === 'grid' ? cH(ch, idx) : rH(ch, idx);
+  const old  = document.getElementById('c-' + id) || document.getElementById('r-' + id);
+  if (old) { const t = document.createElement('div'); t.innerHTML = html; old.replaceWith(t.firstElementChild); }
+}
+
+// ══════════════════════════════════════════
+// INTERACTIONS
+// ══════════════════════════════════════════
+function setV(v) { view = v; paint(gf(document.getElementById('qi')?.value || '')); }
+function onSrch(q) { paint(gf(q)); }
+function goYT(cid) { window.open('https://www.youtube.com/channel/' + cid, '_blank'); }
+
+function tSel(id, e) {
+  e.stopPropagation();
+  sel.has(id) ? sel.delete(id) : sel.add(id);
+  updBulk();
+  const el = document.getElementById('c-' + id) || document.getElementById('r-' + id);
+  if (el) {
+    el.classList.toggle('sel', sel.has(id));
+    const cb = el.querySelector('.chk');
+    if (cb) { cb.classList.toggle('on', sel.has(id)); cb.textContent = sel.has(id) ? '✓' : ''; }
+  }
+}
+
+function updBulk() {
+  document.getElementById('bnum').textContent = sel.size + ' selected';
+  document.getElementById('bulk').classList.toggle('on', sel.size > 0);
+}
+function clearSel() { sel.clear(); updBulk(); render(); }
+
+document.addEventListener('click', () => document.getElementById('drop').classList.remove('open'));
+
+// ── BULK TAG ──
+function bulkTag() {
+  if (!sel.size) return;
+  document.getElementById('bt-n').textContent = sel.size + ' channels';
+  document.getElementById('bt-opts').innerHTML = Object.entries(cats).map(([k, cat]) =>
+    `<div class="dopt" onclick="applyBulkTag('${k}')">
+      <span class="ddot" style="background:${cat.c}"></span>${esc(cat.n)}
+    </div>`
+  ).join('');
+  openM('m-bt');
+}
+
+function applyBulkTag(k) {
+  const n = sel.size;
+  sel.forEach(id => { if (!tags[id]) tags[id] = []; if (!tags[id].includes(k)) tags[id].push(k); });
+  sel.clear();
+  saveP(); closeM('m-bt'); updBulk(); render();
+  toast(`Tagged ${n} channels as ${cats[k]?.n}`, 'ok');
+}
+
+// ── ADD CATEGORY ──
+function openAC() {
+  document.getElementById('crow').innerHTML = PAL.map(p =>
+    `<div class="csw${p.c===picC?' on':''}" style="background:${p.c}" title="${p.n}"
+      data-c="${p.c}" data-r="${p.r}" onclick="pickC(this)"></div>`
+  ).join('');
+  document.getElementById('cn').value = '';
+  openM('m-ac');
+}
+function pickC(el) {
+  document.querySelectorAll('.csw').forEach(s => s.classList.remove('on'));
+  el.classList.add('on'); picC = el.dataset.c; picR = el.dataset.r;
+}
+function saveNewCat() {
+  const name = document.getElementById('cn').value.trim();
+  if (!name) { toast('Enter a name', 'err'); return; }
+  const key = name.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+  cats[key] = { n: name, c: picC, r: picR, d: '' };
+  saveP(); closeM('m-ac'); render(); toast(`"${name}" created`, 'ok');
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function clearHistory() {
+  if (!confirm('Clear all unsubscribe history?')) return;
+  unsubHist = []; saveP(); render(); toast('History cleared', 'ok');
+}
+function show(id) {
+  ['setup','loading','app'].forEach(x => {
+    const el = document.getElementById(x);
+    if (el) el.style.display = x === id ? (x === 'app' ? 'block' : 'flex') : 'none';
+  });
+}
+function openM(id)  { document.getElementById(id).classList.add('open'); }
+function closeM(id) { document.getElementById(id).classList.remove('open'); }
+function toggleEye() { const i = document.getElementById('key-in'); i.type = i.type === 'password' ? 'text' : 'password'; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show ' + (type === 'ok' ? 'ok' : type === 'err' ? 'err' : '');
+  clearTimeout(t._t); t._t = setTimeout(() => t.className = '', 3200);
+}
+
+// ══════════════════════════════════════════
+// AUTO SIGN-IN ON PAGE LOAD
+// ══════════════════════════════════════════
+
+// Full sign-in with popup
+function signInWithPopup(cid) {
+  return new Promise((resolve, reject) => {
+    google.accounts.oauth2.initTokenClient({
+      client_id: cid,
+      scope: 'https://www.googleapis.com/auth/youtube.readonly',
+      callback: (resp) => {
+        if (resp.error || !resp.access_token) { reject(new Error(resp.error || 'Sign-in failed')); return; }
+        resolve(resp.access_token);
+      },
+    }).requestAccessToken({ prompt: 'select_account' });
+  });
+}
+
+// Called on page load — if credentials saved, go straight to sign-in popup
+// Silent sign-in is unreliable and hangs, so we skip it entirely
+async function autoSignIn() {
+  const cid = localStorage.getItem('ss_cid');
+  const key = localStorage.getItem('ss_k');
+  if (!cid || !key) return; // never set up — show setup screen
+
+  apiKey = key;
+
+  // Wait for Google script to load (max 5s)
+  let waited = 0;
+  while (typeof google === 'undefined' && waited < 5000) {
+    await sleep(200); waited += 200;
+  }
+  if (typeof google === 'undefined') { show('setup'); return; }
+
+  // Go straight to popup — fast, reliable, one click on your account
+  show('loading');
+  setL('Sign in to continue…', 'A Google popup will appear');
+  setP(5);
+
+  try {
+    tok = await signInWithPopup(cid);
+    channels = await fetchSubs();
+    launchApp();
+  } catch(e) {
+    // User dismissed popup or error — just show setup screen quietly
+    show('setup');
+  }
+}
+
+// Manual sign-in button on setup screen
+async function startAuth2() {
+  const k = document.getElementById('key-in').value.trim();
+  if (!k) { toast('Paste your API key first', 'err'); return; }
+  apiKey = k; localStorage.setItem('ss_k', k);
+
+  let cid = localStorage.getItem('ss_cid') || '';
+  if (!cid) {
+    cid = prompt(
+      'One-time setup — OAuth 2.0 Client ID\n\nconsole.cloud.google.com → APIs & Services → Credentials\n→ Create OAuth 2.0 Client ID → Web application\n→ Authorized JavaScript origins: add ' + window.location.origin + '\n\nPaste Client ID here:'
+    ) || '';
+    if (!cid.trim()) { toast('Client ID required', 'err'); return; }
+    localStorage.setItem('ss_cid', cid.trim());
+  }
+  if (typeof google === 'undefined') { toast('Google script still loading…', 'err'); return; }
+
+  try {
+    tok = await signInWithPopup(cid);
+    show('loading');
+    channels = await fetchSubs();
+    launchApp();
+  } catch(e) {
+    // DO NOT clear Client ID — it may just be a temporary Google error
+    // Show the actual error so we know what's happening
+    console.error('Sign-in error:', e);
+    toast('Sign-in failed: ' + (e.message || 'unknown error') + ' — try again', 'err');
+    show('setup');
+  }
+}
+
+// Re-auth if token expired (e.g. after leaving tab open for hours)
+async function ensureToken() {
+  if (tok) return true;
+  const cid = localStorage.getItem('ss_cid');
+  if (!cid) return false;
+  try {
+    tok = await signInWithPopup(cid);
+    return !!tok;
+  } catch { return false; }
+}
+
+// ── THEME TOGGLE ──
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  if (current === 'ocean') {
+    document.documentElement.removeAttribute('data-theme');
+    document.getElementById('theme-label').textContent = 'Ocean';
+    localStorage.setItem('ss_theme', 'purple');
+  } else {
+    document.documentElement.setAttribute('data-theme', 'ocean');
+    document.getElementById('theme-label').textContent = 'Purple';
+    localStorage.setItem('ss_theme', 'ocean');
+  }
+}
+// Restore saved theme on load
+(function() {
+  const t = localStorage.getItem('ss_theme');
+  if (t === 'ocean') {
+    document.documentElement.setAttribute('data-theme', 'ocean');
+    // label will be set after DOM loads
+    window.addEventListener('load', () => {
+      const lbl = document.getElementById('theme-label');
+      if (lbl) lbl.textContent = 'Purple';
+    });
+  }
+})();
+
+// Override the button
+document.querySelector('.btn-google').setAttribute('onclick','startAuth2()');
+
+// Kick off auto sign-in when page loads
+window.addEventListener('load', () => setTimeout(autoSignIn, 300));
+</script>
+</body>
+</html>
